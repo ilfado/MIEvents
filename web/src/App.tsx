@@ -212,7 +212,7 @@ export default function App() {
             Mappa
           </button>
           <button type="button" role="tab" aria-selected={view === "saved"} className={view === "saved" ? "active" : ""} onClick={() => setView("saved")}>
-            Salvati ★ ({savedIds.size})
+            Salvati ({savedIds.size})
           </button>
         </nav>
       </header>
