@@ -290,11 +290,18 @@ export default function App() {
           )}
           {savedList.map((e) => (
             <div key={e.id} data-event-id={e.id}>
-              <EventCard event={e} selected={e.id === selectedId} onSelect={onSelect} onToggleSaved={onToggleSaved} />
-              <div className="mini-actions">
-                <button type="button" className="btn-mini" onClick={() => downloadIcs(e)}>📅 .ics</button>
-                <button type="button" className="btn-mini" onClick={() => shareEvent(e)}>↗ Condividi</button>
-              </div>
+              <EventCard
+                event={e}
+                selected={e.id === selectedId}
+                onSelect={onSelect}
+                onToggleSaved={onToggleSaved}
+                actions={
+                  <div className="mini-actions">
+                    <button type="button" className="btn-mini" onClick={() => downloadIcs(e)}>📅 .ics</button>
+                    <button type="button" className="btn-mini" onClick={() => shareEvent(e)}>↗ Condividi</button>
+                  </div>
+                }
+              />
             </div>
           ))}
         </main>

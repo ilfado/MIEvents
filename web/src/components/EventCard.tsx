@@ -1,4 +1,5 @@
 import type { MiEvent } from "@mievents/shared";
+import type { ReactNode } from "react";
 import { categoryLabel, formatDateRange, formatPrice, formatTime } from "../format.js";
 import { PixelHeart } from "./PixelIcons.js";
 
@@ -7,11 +8,13 @@ export function EventCard({
   selected,
   onSelect,
   onToggleSaved,
+  actions,
 }: {
   event: MiEvent;
   selected: boolean;
   onSelect: (e: MiEvent) => void;
   onToggleSaved: (e: MiEvent) => void;
+  actions?: ReactNode;
 }) {
   return (
     <article className={`card ${selected ? "card-selected" : ""} ${event.saved ? "card-saved" : ""}`}>
@@ -58,6 +61,7 @@ export function EventCard({
           </a>
         )}
       </div>
+      {actions}
     </article>
   );
 }

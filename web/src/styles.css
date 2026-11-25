@@ -263,10 +263,7 @@ body {
 .mini-actions {
   display: flex;
   gap: 8px;
-  margin: 8px 0 12px;
-  padding: 0 12px;
-  box-sizing: border-box;
-  max-width: 100%;
+  margin-top: 8px;
 }
 
 .btn-mini {
