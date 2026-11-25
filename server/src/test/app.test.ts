@@ -47,7 +47,7 @@ function mockGeocoder() {
 
 test("sync persists drafts, geocodes once per venue, reports summary", async () => {
   const db = openDb(":memory:");
-  const events = createEventRepository(db);
+  const events = createEventRepository(db, { today: () => "2026-11-03" });
   const venues = createVenueRepository(db);
   const geocoder = mockGeocoder();
   const src = testSource([DRAFT, { ...DRAFT, title: "SECONDO EVENTO STESSO VENUE", url: "https://example.org/festa2", start: "2026-11-06" }]);
@@ -67,7 +67,7 @@ test("sync persists drafts, geocodes once per venue, reports summary", async () 
 
 test("default window = oggi..+15d solo con geo; all=1 mostra tutto", async () => {
   const db = openDb(":memory:");
-  const events = createEventRepository(db);
+  const events = createEventRepository(db, { today: () => "2026-11-03" });
   const venues = createVenueRepository(db);
   await runSync(
     { events, venues, geocoder: mockGeocoder(), extraSources: [testSource([DRAFT, PAST_DRAFT])] },
@@ -89,7 +89,7 @@ test("default window = oggi..+15d solo con geo; all=1 mostra tutto", async () =>
 
 test("fts search, filters, saved toggle", async () => {
   const db = openDb(":memory:");
-  const events = createEventRepository(db);
+  const events = createEventRepository(db, { today: () => "2026-11-03" });
   const venues = createVenueRepository(db);
   await runSync({ events, venues, geocoder: mockGeocoder(), extraSources: [testSource([DRAFT, PAST_DRAFT])] }, { env: {}, syncVenues: false });
   assert.equal(events.listEvents({ q: "birra", all: true }).total, 1);
@@ -108,7 +108,7 @@ test("fts search, filters, saved toggle", async () => {
 
 test("pinned source: no geocode consumed, venue persisted with coords", async () => {
   const db = openDb(":memory:");
-  const events = createEventRepository(db);
+  const events = createEventRepository(db, { today: () => "2026-11-03" });
   const venues = createVenueRepository(db);
   const geocoder = mockGeocoder();
   const pinned = { ...DRAFT, sourceId: "tribe-base", sourceName: "BASE Milano", venue: "BASE Milano", address: "Via Tortona 40, 20144 Milano", city: "MILANO", lat: 45.4509, lon: 9.1587, url: "https://base.milano.it/event/x/" };
@@ -131,7 +131,7 @@ test("pinned source: no geocode consumed, venue persisted with coords", async ()
 
 test("known venue pin wins over geocoder and is persisted", async () => {
   const db = openDb(":memory:");
-  const events = createEventRepository(db);
+  const events = createEventRepository(db, { today: () => "2026-11-03" });
   const venues = createVenueRepository(db);
   const geocoder = mockGeocoder();
   const duomo = { ...DRAFT, title: "CONCERTO AL DUOMO", venue: "Duomo di Milano", address: "Piazza del Duomo, Milano", city: "MILANO", url: "https://example.org/duomo" };
@@ -170,7 +170,7 @@ test("venueId stable + coordsFor reuse", () => {
 
 test("grandi eventi saltati in sync; prezzo dal testo persistito; filtro priceBand; big escluso di default", async () => {
   const db = openDb(":memory:");
-  const events = createEventRepository(db);
+  const events = createEventRepository(db, { today: () => "2026-11-03" });
   const venues = createVenueRepository(db);
   const big = { ...DRAFT, title: "CONCERTO STADIO", venue: "Stadio San Siro", address: "Piazzale dello Sport 5, Milano", city: "MILANO", url: "https://example.org/sansiro" };
   const cheap = { ...DRAFT, title: "DJ SET AL CIRCOLO", description: "Ingresso 8 euro", url: "https://example.org/dj", venue: "Circolo X", address: "Via inventata 2, Milano", city: "MILANO" };
@@ -204,7 +204,7 @@ test("grandi eventi saltati in sync; prezzo dal testo persistito; filtro priceBa
 
 test("draftId: _id esplicito evita collisioni stesso url/data (sagre stessa giornata)", async () => {
   const db = openDb(":memory:");
-  const events = createEventRepository(db);
+  const events = createEventRepository(db, { today: () => "2026-11-03" });
   const venues = createVenueRepository(db);
   const a = { ...DRAFT, _id: "aaaaaaaabbbbbbbb" };
   const b = { ...DRAFT, _id: "ccccccccdddddddd", title: "ALTRA SAGRA STESSA DATA" };
@@ -218,7 +218,7 @@ test("draftId: _id esplicito evita collisioni stesso url/data (sagre stessa gior
 
 test("HTTP API end-to-end", async () => {
   const db = openDb(":memory:");
-  const events = createEventRepository(db);
+  const events = createEventRepository(db, { today: () => "2026-11-03" });
   const venues = createVenueRepository(db);
   await runSync({ events, venues, geocoder: mockGeocoder(), extraSources: [testSource([DRAFT, PAST_DRAFT])] }, { env: {}, syncVenues: false });
   const server = createServer({ db, webDist: "/nonexistent", events, venues });
@@ -412,7 +412,7 @@ test("tile proxy: upstream 200 non-PNG (HTML) viene scartato, si passa al fallba
 
 test("prezzo 1€ su concerto/teatro -> azzerato (sconosciuto), non fascia fino10", async () => {
   const db = openDb(":memory:");
-  const events = createEventRepository(db);
+  const events = createEventRepository(db, { today: () => "2026-11-03" });
   const venues = createVenueRepository(db);
   const cheapShow = { ...DRAFT, title: "CONCERTO A 1 EURO", description: "biglietto 1 euro", url: "https://example.org/show1", venue: "Circolo X", address: "Via inventata 9, Milano", city: "MILANO" };
   const realShow = { ...DRAFT, title: "CONCERTO VERO", description: "biglietto 12 euro", url: "https://example.org/show2", venue: "Circolo Y", address: "Via inventata 10, Milano", city: "MILANO" };
@@ -426,7 +426,7 @@ test("prezzo 1€ su concerto/teatro -> azzerato (sconosciuto), non fascia fino1
 
 test("sync: eventi candlelight skippati da tutte le fonti", async () => {
   const db = openDb(":memory:");
-  const events = createEventRepository(db);
+  const events = createEventRepository(db, { today: () => "2026-11-03" });
   const venues = createVenueRepository(db);
   const cl = { ...DRAFT, title: "Candlelight: Vivaldi a lume di candela", url: "https://example.org/cl" };
   const res = await runSync({ events, venues, geocoder: mockGeocoder(), extraSources: [testSource([cl, DRAFT])] }, { env: {}, syncVenues: false, geocode: false });
@@ -437,7 +437,7 @@ test("sync: eventi candlelight skippati da tutte le fonti", async () => {
 
 test("filtro globale distanza: <=100km da Milano se geo, altrimenti testo MI; fuori -> skip", async () => {
   const db = openDb(":memory:");
-  const events = createEventRepository(db);
+  const events = createEventRepository(db, { today: () => "2026-11-03" });
   const venues = createVenueRepository(db);
   const geo = { async geocode() { return null; } };
   const far = { ...DRAFT, title: "EVENTO A SINGAPORE", url: "https://example.org/sg", lat: 1.35, lon: 103.8, venue: "Expo", address: "Singapore", city: "SINGAPORE" };
@@ -497,7 +497,7 @@ test("coordsFor: match solo stessa citta', esatto preferito, min 6 caratteri", (
 
 test("geocode: fallimento persistito (retry 30gg), 429/5xx halta senza marcare failed", async () => {
   const db = openDb(":memory:");
-  const events = createEventRepository(db);
+  const events = createEventRepository(db, { today: () => "2026-11-03" });
   const venues = createVenueRepository(db);
   const mk = () => ({ ...DRAFT, title: "X", url: "https://x/" + Math.random(), venue: "Venue Irrisolvibile", address: "Via Sconosciuta 999", city: "MILANO" });
   let calls = 0;
@@ -518,7 +518,7 @@ test("geocode: fallimento persistito (retry 30gg), 429/5xx halta senza marcare f
 
 test("reconcile: pin/venue coords aggiornati riallineano gli eventi gia' salvati", async () => {
   const db = openDb(":memory:");
-  const events = createEventRepository(db);
+  const events = createEventRepository(db, { today: () => "2026-11-03" });
   const venues = createVenueRepository(db);
   const draft = { ...DRAFT, title: "SHOW TORCHIERA", url: "https://x/torch", venue: "Circolo Sconosciuto XYZ", address: null, city: "MILANO", lat: null, lon: null };
   const src = { id: "t", async run() { return { sourceId: "t", events: [draft] }; } };
@@ -538,7 +538,7 @@ test("reconcile: pin/venue coords aggiornati riallineano gli eventi gia' salvati
 
 test("dedup cross-fonte: stessa sagra (titolo normalizzato + data) da fonti diverse -> 1 evento", async () => {
   const db = openDb(":memory:");
-  const events = createEventRepository(db);
+  const events = createEventRepository(db, { today: () => "2026-11-03" });
   const venues = createVenueRepository(db);
   const sagra = { ...DRAFT, title: "Sagra della Castagna 2026!", start: "2026-11-08", venue: "Piazza del Comune", city: "MILANO" };
   const srcA = { id: "regione", async run() { return { sourceId: "regione", events: [{ ...sagra, url: "https://regione/x" }] }; } };

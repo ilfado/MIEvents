@@ -259,3 +259,36 @@ body {
   .filters select { flex: 1 1 45%; }
   .map-controls { flex-direction: row; flex-wrap: wrap; }
 }
+
+.mini-actions {
+  display: flex;
+  gap: 8px;
+  margin: -6px 0 14px;
+}
+
+.btn-mini {
+  font-family: inherit;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.btn-mini:hover {
+  opacity: 1;
+  background: #c8ff00;
+  color: #000;
+  border-color: #c8ff00;
+}
+
+.empty-sub {
+  font-size: 13px;
+  opacity: 0.7;
+  text-transform: none;
+  letter-spacing: 0;
+}

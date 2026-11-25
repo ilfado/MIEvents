@@ -27,3 +27,13 @@ export const QUICK_CATEGORIES: Array<{ label: string; value: string }> = [
   { label: "Mostre", value: "mostra" },
   { label: "Spettacoli", value: "teatro" },
 ];
+
+const ROME_FMT = new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit" });
+
+export function todayRome(now = new Date()): string {
+  const parts = ROME_FMT.formatToParts(now);
+  const y = parts.find((p) => p.type === "year")?.value ?? "";
+  const m = parts.find((p) => p.type === "month")?.value ?? "";
+  const d = parts.find((p) => p.type === "day")?.value ?? "";
+  return `${y}-${m}-${d}`;
+}
